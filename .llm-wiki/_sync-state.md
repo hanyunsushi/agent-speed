@@ -1,13 +1,12 @@
 # Documentation impact
 
-Scope: integrate the fork's measured TPS, TTFT, subscription settings, signing and replay
-changes with its Windows packaging, update and relay history changes on `main`.
-Public build/install/rollback instructions are owned by [Windows fork operations](../docs/windows-fork.md).
-The [data flow](architecture/data-flow.md), [measurements](concepts/measurements.md) and
-[Windows modules](modules/windows.md) cover the affected runtime contracts. The
-[testing guide](guides/testing.md) points to the independent specification checks.
+Scope: the extra readout in the macOS menu bar and Windows taskbar. It reuses the
+dashboard's local quota readouts or the existing Sub 4 Tokens balance in the same slot.
+The source choice and quota period are settings only; they do not change quota polling,
+provider selection, speed measurement, or packaging.
 
-History cache versions remain 12 (Windows/macOS) and 7 (Linux). Private machine deployment
-facts are not part of the committed documentation.
+Behavior and settings are documented in the [balance guide](../docs/fork-subscription-balances.md#extra-readout),
+[measurements](concepts/measurements.md), and [Windows modules](modules/windows.md).
+Install, update, and rollback instructions remain in [Windows fork operations](../docs/windows-fork.md).
 
 See [index](_index.md) and [schema](_schema.md).

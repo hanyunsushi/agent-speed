@@ -13,6 +13,11 @@ until it expires; a fully idle replay returns to standby.
 `CodexTelemetry` consumes local OTLP events to measure Codex request start, first token, and
 completion independently of transcript write time.
 
+The menu bar/taskbar slot after the speed rings can show Sub 4 Tokens, a local source's dashboard
+quota, or nothing. The quota readout keeps the Sources section's used percentage and estimate
+marker. Its optional window filter never substitutes another quota or the balance on missing data.
+See [extra readout](../../docs/fork-subscription-balances.md#extra-readout).
+
 History analysis version 12 (Windows/macOS) and 7 (Linux) invalidate cached analysis when upgrading from request-duration builds;
 available logs are reanalysed. The bundled Linux relay uses the same positive decode durations.
 `spec/tools/perf_score_cases.py` derives hand-checked performance expectations;

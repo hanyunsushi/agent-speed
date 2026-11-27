@@ -67,6 +67,51 @@ struct StatusItemMeasuredTests {
         #expect(state.layout.length - hidden.layout.length == state.layout.balanceWidth)
     }
 
+    @Test func builtInQuotaReplacesBalanceInTheSameSlotAndPersists() throws {
+        _ = NSApplication.shared
+        let suite = "MenuBarAccessory.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let settings = AppSettings(defaults: defaults)
+        let model = AppModel(settings: settings,
+            updates: UpdateController(configuration: .current(environment: [:]), store: UpdateStore(defaults: defaults)))
+        model.l10n.apply(.en)
+        model.subscriptionBalances = SubscriptionBalanceState(defaults: defaults, legacy: nil)
+        model.subscriptionBalances.showsMenuBar = true
+        settings.liveUnit = .tokens
+
+        let now = QuotaController.nowMs()
+        var snapshot = SpeedSnapshot.empty
+        snapshot.codexQuota = QuotaSnapshot(source: .codex, observedMs: now, windows: [
+            .init(kind: .sevenDay, usedPercent: 31, resetsAtMs: now + 1_800_000),
+            .init(kind: .fiveHour, usedPercent: 5, resetsAtMs: now + 1_800_000),
+        ])
+        model.store.publishLive(snapshot)
+
+        let balance = StatusItemState(model: model, time: 0)
+        #expect(balance.balance == model.subscriptionBalances.menuBarTitle)
+        settings.barAccessory = SourceKind.codex.rawValue
+        let quota = StatusItemState(model: model, time: 0)
+        #expect(quota.balance == "Codex 5h · 5%")
+        #expect(quota.layout.balanceX == balance.layout.balanceX)
+        #expect(quota.layout.tokenRings && model.subscriptionBalances.showsMenuBar)
+        #expect(model.statusItemAccessory?.spoken.contains("5% used") == true)
+
+        model.subscriptionBalances.showsMenuBar = false
+        settings.barQuotaPeriod = .sevenDay
+        #expect(StatusItemState(model: model, time: 0).balance == "Codex 7d · 31%")
+        let reloaded = AppSettings(defaults: defaults)
+        #expect(reloaded.barAccessory == SourceKind.codex.rawValue)
+        #expect(reloaded.barQuotaPeriod == .sevenDay)
+
+        settings.quotaCodex = false
+        #expect(StatusItemState(model: model, time: 0).balance == "Codex —")
+        settings.barAccessory = StatusItemAccessory.off
+        #expect(StatusItemState(model: model, time: 0).balance == nil)
+        defaults.set(SourceKind.opencode.rawValue, forKey: "barAccessory")
+        #expect(AppSettings(defaults: defaults).barAccessory == StatusItemAccessory.balances)
+    }
+
     @Test func allThreeDisplayChoicesControlBothRingsImmediately() throws {
         _ = NSApplication.shared
         let suite = "MenuBarModes.\(UUID().uuidString)"

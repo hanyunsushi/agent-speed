@@ -14,6 +14,19 @@ No separate token unit or TTFT is introduced in any of these layouts. The existi
 
 The macOS settings preview uses the actual paired-ring painter for token mode, so it follows the same three choices rather than the old gauge-plus-unit sample.
 
+## Extra readout
+
+In macOS **Settings → Menu Bar** or Windows **Settings → Taskbar**, **Extra readout** chooses
+one item in the slot after the paired rings: the existing Sub 4 Tokens balance, an Agent Speed
+data source's quota, or Off. The subscription option still follows its visibility switch
+under Cost. Selecting a data source does not change that switch, provider selection, or polling.
+
+A source readout reuses the same local quota and percentage as the dashboard's Sources section.
+For example, `Codex 5h · 5%` means **5% used** in the 5-hour window. Automatic uses the first
+window in Sources; 5 hours or Weekly pins that window without falling back to another one.
+A disabled quota or unavailable window displays the source name with a dash, not a balance
+or a made-up percentage. This does not enable a quota reader or change its refresh policy.
+
 ## Merged balances
 
 The source is the user's local `customize-sub-4-tokens` project under the archived 2026-09-25 Codex folder (base commit `7100f1d`, including its existing uncommitted admin-key/refresh-token changes). The original project is not modified or removed.

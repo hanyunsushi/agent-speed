@@ -836,6 +836,11 @@ internal sealed partial class AppController : IAppCommands, IOrbHost, IDisposabl
         {
             accessible += $" · TTFT {FormatTtft(ttft)}";
         }
+        var accessory = TaskbarAccessory();
+        if (accessory is not null)
+        {
+            accessible = $"{accessible}{SpokenSeparator}{accessory.Spoken}";
+        }
         var secondary = BarSecondaryValue();
         if (secondary is not null)
         {
@@ -868,7 +873,7 @@ internal sealed partial class AppController : IAppCommands, IOrbHost, IDisposabl
             s.TaskbarOffset,
             money is null ? _speed.Snapshot.IntervalRates.Average.Output : null,
             _speed.Snapshot.IntervalRates.SampleCount > 0,
-            _subscriptionBalances is { ShowOnTaskbar: true } balances ? balances.Title : null);
+            accessory?.Text);
         _taskbar.Update(_lastTaskbarState);
     }
 
@@ -909,6 +914,10 @@ internal sealed partial class AppController : IAppCommands, IOrbHost, IDisposabl
             : $"{SpeedFormat.Speed(_speed.Value)} {_loc["unit.tokS"]} {(_speed.Snapshot.LastResponse?.TtftMs is { } ttft ? FormatTtft(ttft) : string.Empty)}".TrimEnd();
         var line = BarSecondaryValue() is { } secondary ? $"{main} · {secondary.Spoken} · {title}" : $"{main} · {title}";
         line += $" · 30s Σ {SpeedFormat.Speed(_speed.Snapshot.IntervalRates.Total.Output)} / Avg {SpeedFormat.Speed(_speed.Snapshot.IntervalRates.Average.Output)} tok/s";
+        if (TaskbarAccessory() is { } accessory)
+        {
+            line += $" · {accessory.Spoken}";
+        }
         return BarReadouts.Append(line, " · ", BarTrafficBlock.From(Settings, _traffic.Snapshot, _loc), BarIntelligence());
     }
 

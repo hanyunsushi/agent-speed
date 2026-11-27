@@ -1452,6 +1452,54 @@
     "en": "Gauge only",
     "ja": "ゲージのみ"
   },
+  "settings.bar.accessory": {
+    "zh-Hant": "附加讀數",
+    "zh-Hans": "附加读数",
+    "en": "Extra readout",
+    "ja": "追加表示"
+  },
+  "settings.bar.accessory.off": {
+    "zh-Hant": "不顯示",
+    "zh-Hans": "不显示",
+    "en": "Off",
+    "ja": "表示しない"
+  },
+  "settings.bar.accessory.balance": {
+    "zh-Hant": "訂閱餘額（Sub 4 Tokens）",
+    "zh-Hans": "订阅余额（Sub 4 Tokens）",
+    "en": "Subscription balance (Sub 4 Tokens)",
+    "ja": "サブスクリプション残高（Sub 4 Tokens）"
+  },
+  "settings.bar.accessory.hint": {
+    "zh-Hant": "內建來源顯示已用額度，需在「資料來源」開啟額度。訂閱餘額沿用「費用」中的顯示設定。",
+    "zh-Hans": "内置来源显示已用额度，需在「数据来源」开启额度。订阅余额沿用「费用」中的显示设置。",
+    "en": "Sources show quota used when enabled in Data Sources. Subscription balance follows its visibility setting in Cost.",
+    "ja": "使用済みの割合を表示するには「データソース」で使用枠を有効にしてください。残高は「費用」の表示設定に従います。"
+  },
+  "settings.bar.accessory.period": {
+    "zh-Hant": "額度週期",
+    "zh-Hans": "额度周期",
+    "en": "Quota window",
+    "ja": "使用枠の期間"
+  },
+  "settings.bar.accessory.period.automatic": {
+    "zh-Hant": "自動（來源中的第一個週期）",
+    "zh-Hans": "自动（来源中的第一个周期）",
+    "en": "Automatic (first window)",
+    "ja": "自動（最初の期間）"
+  },
+  "settings.bar.accessory.period.fiveHour": {
+    "zh-Hant": "5 小時",
+    "zh-Hans": "5 小时",
+    "en": "5 hours",
+    "ja": "5 時間"
+  },
+  "settings.bar.accessory.period.sevenDay": {
+    "zh-Hant": "每週",
+    "zh-Hans": "每周",
+    "en": "Weekly",
+    "ja": "週ごと"
+  },
   "settings.bar.colored": {
     "zh-Hant": "彩色圖示",
     "zh-Hans": "彩色图标",

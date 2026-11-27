@@ -35,7 +35,7 @@ final class StatusItemRenderer {
                 // The money value follows the snapshot, the currency, the rates and the marks (DESIGN 9).
                 _ = (self.model.snapshot.sources, self.model.cost.currency, self.model.cost.rate, settings.billableSources)
             }
-            _ = (self.model.subscriptionBalances.showsMenuBar, self.model.subscriptionBalances.menuBarTitle)
+            _ = self.model.statusItemAccessory
             _ = settings.liveUnit
             _ = (settings.trafficEnabled, settings.barTraffic, settings.trafficUnit, settings.barIntelligence)
             if settings.trafficEnabled, settings.barTraffic.isNetwork {

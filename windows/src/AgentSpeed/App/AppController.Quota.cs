@@ -58,12 +58,20 @@ internal sealed partial class AppController
         }
     }
 
+    private BarAccessory? TaskbarAccessory() =>
+        BarAccessory.Read(Settings, Quota, () => _subscriptionBalances is { ShowOnTaskbar: true } balances ? balances.Title : null,
+            DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), _loc, _cost.Display);
+
     private void OnQuotaChanged()
     {
         var state = Quota;
         _dashboardModel.Quota = state;
         _dashboardModel.QuotaSettings = Settings.Quota;
         _orbs?.UpdateQuota(state);
+        if (BarAccessory.Source(Settings.BarAccessoryChoice) is not null)
+        {
+            UpdateTaskbar();
+        }
         _settingsModel?.SourcesPane.UpdateQuota(state, Settings);
         _dashboardDirty = true;
         FlushDashboard();

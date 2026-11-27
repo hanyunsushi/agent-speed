@@ -32,6 +32,18 @@
                 <ComboBoxItem Content="{loc:Loc settings.bar.mode.glyph}" />
             </ComboBox>
         </controls:SettingsCard>
+        <controls:SettingsCard Header="{loc:Loc settings.bar.accessory}" Icon="&#xE9D9;" Description="{loc:Loc settings.bar.accessory.hint}">
+            <ComboBox MinWidth="200" ItemsSource="{Binding BarAccessoryOptions}" DisplayMemberPath="Label" SelectedValuePath="Key"
+                      SelectedValue="{Binding BarAccessoryChoice, Mode=TwoWay}" AutomationProperties.Name="{loc:Loc settings.bar.accessory}" />
+        </controls:SettingsCard>
+        <controls:SettingsCard Header="{loc:Loc settings.bar.accessory.period}" Icon="&#xE823;"
+                               Visibility="{Binding HasBarQuotaSource, Converter={StaticResource Visible}}">
+            <ComboBox MinWidth="200" SelectedIndex="{Binding BarQuotaPeriodIndex, Mode=TwoWay}" AutomationProperties.Name="{loc:Loc settings.bar.accessory.period}">
+                <ComboBoxItem Content="{loc:Loc settings.bar.accessory.period.automatic}" />
+                <ComboBoxItem Content="{loc:Loc settings.bar.accessory.period.fiveHour}" />
+                <ComboBoxItem Content="{loc:Loc settings.bar.accessory.period.sevenDay}" />
+            </ComboBox>
+        </controls:SettingsCard>
         <controls:SettingsCard Header="{loc:Loc settings.bar.colored}" Icon="&#xE790;">
             <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding BarColoredGlyph, Mode=TwoWay}" AutomationProperties.Name="{loc:Loc settings.bar.colored}" />
         </controls:SettingsCard>

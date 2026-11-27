@@ -181,6 +181,7 @@ public sealed record QuotaLine(string Label, int Percent, double Bar, QuotaTone 
     string Tooltip, string Spoken, bool Passed)
 {
     public string PercentText => QuotaText.Percent(Percent);
+    public QuotaWindowKind? Kind { get; init; }
 
     /// <summary>The percent is extrapolated (QUOTAS 10.7): a leading <c>≈</c>.</summary>
     public bool Estimated { get; init; }
@@ -235,6 +236,7 @@ public static class QuotaLines
                 w.ResetsAtMs is { } r ? QuotaText.ResetShort(r, nowMs, loc, zone) : string.Empty,
                 age, tooltip, spoken + QuotaEstimateText.SpokenTail(estimate, cost, loc, withAmount: true), vendor.Passed)
             {
+                Kind = w.Window.Kind,
                 Estimated = estimate?.Estimated == true,
                 Amount = amount,
                 AmountCap = cap,

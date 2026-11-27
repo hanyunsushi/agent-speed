@@ -1,3 +1,4 @@
+import AgentSpeedCore
 import SwiftUI
 
 struct MenuBarPane: View {
@@ -29,6 +30,25 @@ struct MenuBarPane: View {
                     .disabled(settings.barMode == .glyph)
 
                 BarIntelligenceToggle(model: model)
+            }
+
+            Section {
+                Picker(l10n("settings.bar.accessory"), selection: $settings.barAccessory) {
+                    Text(l10n("settings.bar.accessory.off")).tag(StatusItemAccessory.off)
+                    Text(l10n("settings.bar.accessory.balance")).tag(StatusItemAccessory.balances)
+                    ForEach(QuotaController.sources, id: \.self) { source in
+                        Text(l10n(source.titleKey)).tag(source.rawValue)
+                    }
+                }
+                if SourceKind(rawValue: settings.barAccessory) != nil {
+                    Picker(l10n("settings.bar.accessory.period"), selection: $settings.barQuotaPeriod) {
+                        ForEach(StatusItemAccessory.Period.allCases) { period in
+                            Text(l10n(period.titleKey)).tag(period)
+                        }
+                    }
+                }
+            } footer: {
+                SectionFootnote(l10n("settings.bar.accessory.hint"))
             }
 
             Section {

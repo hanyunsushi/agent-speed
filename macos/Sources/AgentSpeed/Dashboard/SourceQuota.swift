@@ -29,6 +29,7 @@ struct SourceQuotaLine: Identifiable, Equatable {
     var spoken: String
     /// The percent is extrapolated from this computer's spend (QUOTAS 10.7): a leading `≈`.
     var estimated = false
+    var kind: QuotaWindowKind?
     /// The used amount (QUOTAS 10.8), and ` / ≈5,742` or ` / ≥598` after it while an estimate exists.
     var amount: String?
     var amountCap: String?
@@ -167,6 +168,7 @@ extension AppModel {
                 paceText: pace.map(format.paceText),
                 spoken: l10n.quotaWindowSpoken(window, nowMs: now)
             )
+            line.kind = window.window.kind
             if let estimate { applyEstimate(estimate, to: &line) }
             return line
         }

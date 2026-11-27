@@ -7,6 +7,7 @@ using AgentSpeed.Cost;
 using AgentSpeed.Presentation.Heat;
 using AgentSpeed.Presentation.Formatting;
 using AgentSpeed.Presentation.Localization;
+using AgentSpeed.Presentation.Quota;
 using AgentSpeed.Presentation.Settings;
 using AgentSpeed.Presentation.Titles;
 using AgentSpeed.Presentation.Updates;
@@ -17,6 +18,8 @@ using AgentSpeed.Titles;
 using AgentSpeed.Updates;
 
 namespace AgentSpeed.Settings;
+
+internal sealed record BarAccessoryOption(string Key, string Label);
 
 internal sealed class NavItem(string key, string glyph, string titleKey) : ObservableObject
 {
@@ -403,6 +406,41 @@ internal sealed class SettingsViewModel : ObservableObject
         set => Apply(s => s with { BarMode = (BarDisplayMode)value });
     }
 
+    private IReadOnlyList<BarAccessoryOption>? _barAccessoryOptions;
+
+    public IReadOnlyList<BarAccessoryOption> BarAccessoryOptions => _barAccessoryOptions ??=
+    [
+        new(BarAccessory.Off, _loc["settings.bar.accessory.off"]),
+        new(BarAccessory.Balances, _loc["settings.bar.accessory.balance"]),
+        .. QuotaSettings.Sources.Select(source => new BarAccessoryOption(BarAccessory.Key(source), _loc[DisplayText.SourceKey(source)])),
+    ];
+
+    public string BarAccessoryChoice
+    {
+        get => S.BarAccessoryChoice;
+        set
+        {
+            if (value is not null)
+            {
+                Apply(s => s with { BarAccessoryChoice = BarAccessory.Choice(value) });
+            }
+        }
+    }
+
+    public bool HasBarQuotaSource => BarAccessory.Source(S.BarAccessoryChoice) is not null;
+
+    public int BarQuotaPeriodIndex
+    {
+        get => (int)S.BarQuotaPeriod;
+        set
+        {
+            if (Enum.IsDefined((BarQuotaPeriod)value))
+            {
+                Apply(s => s with { BarQuotaPeriod = (BarQuotaPeriod)value });
+            }
+        }
+    }
+
     public bool BarColoredGlyph
     {
         get => S.BarColoredGlyph;
@@ -577,6 +615,7 @@ internal sealed class SettingsViewModel : ObservableObject
     public void Relocalize(Localizer localizer)
     {
         _loc = localizer;
+        _barAccessoryOptions = null;
         foreach (var page in Pages)
         {
             page.Title = localizer[page.TitleKey];

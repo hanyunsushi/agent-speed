@@ -100,6 +100,8 @@ public sealed record AppSettings
 
     public BarDisplayMode BarMode { get; init; } = BarDisplayMode.GlyphAndValue;
 
+    public string BarAccessoryChoice { get; init; } = AgentSpeed.Presentation.Quota.BarAccessory.Balances;
+    public AgentSpeed.Presentation.Quota.BarQuotaPeriod BarQuotaPeriod { get; init; }
     public bool BarColoredGlyph { get; init; } = true;
 
     public bool BarShowUnit { get; init; } = true;

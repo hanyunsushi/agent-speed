@@ -27,6 +27,8 @@ final class AppSettings {
         }
     }
 
+    var barAccessory: String { didSet { store(barAccessory, .barAccessory) } }
+    var barQuotaPeriod: StatusItemAccessory.Period { didSet { store(barQuotaPeriod.rawValue, .barQuotaPeriod) } }
     var barMode: BarDisplayMode { didSet { store(barMode.rawValue, .barMode) } }
     var barColoredGlyph: Bool { didSet { store(barColoredGlyph, .barColoredGlyph) } }
     var barShowsUnit: Bool { didSet { store(barShowsUnit, .barShowsUnit) } }
@@ -152,6 +154,9 @@ final class AppSettings {
                                            metric: .total, migrated: redlinesMigrated),
             metric: .total
         )
+        barAccessory = StatusItemAccessory.choice(defaults.string(forKey: Key.barAccessory.rawValue),
+                                                  sources: QuotaController.sources)
+        barQuotaPeriod = StatusItemAccessory.Period(rawValue: defaults.string(forKey: Key.barQuotaPeriod.rawValue) ?? "") ?? .automatic
         barMode = BarDisplayMode(rawValue: defaults.string(forKey: Key.barMode.rawValue) ?? "") ?? .glyphValue
         barColoredGlyph = defaults.object(forKey: Key.barColoredGlyph.rawValue) as? Bool ?? true
         barShowsUnit = defaults.object(forKey: Key.barShowsUnit.rawValue) as? Bool ?? true
@@ -338,7 +343,7 @@ final class AppSettings {
 
     private enum Key: String {
         case appearance, language, metric, redline, redlineTotal, redlineDefaultsMigrated
-        case barMode, barColoredGlyph, barShowsUnit
+        case barMode, barColoredGlyph, barShowsUnit, barAccessory, barQuotaPeriod
         case orbVisible, orbsVisible, orbNames
         case trafficEnabled, trafficIncludeTools, trafficUnit, barTraffic, barIntelligence, barSecondary
         case agentsExpanded

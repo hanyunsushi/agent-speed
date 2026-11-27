@@ -16,6 +16,7 @@ struct StatusItemState: Equatable {
     /// The readout blocks (DESIGN 10), each when shown: the network speed, then the intelligence block.
     var traffic: StatusItemTraffic?
     var intelligence: StatusItemIntelligence?
+    /// The shared balance / source-quota slot after the rings.
     var balance: String?
 
     static let glowFade: TimeInterval = 0.35
@@ -35,7 +36,7 @@ struct StatusItemState: Equatable {
             averageRing = Ring(fraction: HeatPalette.heat(value: model.snapshot.intervalRates.average.output, redline: model.settings.redline), fillOpacity: 1, glow: 0)
             averageValue = model.snapshot.intervalRates.sampleCount == 0 ? "—" : SpeedFormat.speed(model.snapshot.intervalRates.average.output)
         }
-        balance = model.subscriptionBalances.showsMenuBar ? model.subscriptionBalances.menuBarTitle : nil
+        balance = model.statusItemAccessory?.text
         if let balance {
             layout.balanceWidth = StatusItemLayout.balanceGap +
                 (balance as NSString).size(withAttributes: [.font: StatusItemLayout.balanceFont]).width.rounded(.up)

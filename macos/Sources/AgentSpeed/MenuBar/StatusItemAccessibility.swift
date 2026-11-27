@@ -18,7 +18,7 @@ final class StatusItemAccessibility {
         loop = ObservationLoop { [weak self] in
             guard let self else { return }
             _ = (self.model.gauge.readoutValue, self.model.gauge.title, self.model.l10n.language)
-            _ = (self.model.subscriptionBalances.showsMenuBar, self.model.subscriptionBalances.menuBarTitle)
+            _ = self.model.statusItemAccessory
             _ = (self.model.settings.liveUnit, self.model.snapshot.liveCost, self.model.cost.currency)
             _ = (self.model.snapshot.intervalRates, self.model.snapshot.lastResponse?.ttftMs)
             if self.model.settings.barSecondary { _ = self.model.snapshot.sources }
@@ -88,7 +88,7 @@ final class StatusItemAccessibility {
         let separator = l10n.language == .ja ? "、" : l10n.language.usesLatinCase ? ", " : "，"
         let secondary = StatusItemSecondary(model: model)?.spoken
         func withTraffic(_ text: String) -> String {
-            [text, model.subscriptionBalances.showsMenuBar ? model.subscriptionBalances.menuBarTitle : nil, secondary, traffic, intelligence?.spoken].compactMap { $0 }.joined(separator: separator)
+            [text, model.statusItemAccessory?.spoken, secondary, traffic, intelligence?.spoken].compactMap { $0 }.joined(separator: separator)
         }
         if let money = StatusItemValue.money(model) {
             // The money unit reads the amount with the currency's name (DESIGN 9, Accessibility).
