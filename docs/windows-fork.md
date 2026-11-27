@@ -1,7 +1,7 @@
 # Windows fork
 
-This fork keeps the native WPF Windows app and the decode-speed / TTFT changes from
-`codex/decode-tps-ttft`. Windows installations and update checks use
+This fork maintains the native WPF Windows app and its measured speed and TTFT features on
+`main`. Windows installations and update checks use
 `hanyunsushi/agent-speed`; character packs and model prices still use the upstream data sources.
 
 ## Install and update
@@ -47,7 +47,9 @@ privileges or Developer Mode. Unix-only remote-shell tests remain skipped on Win
 
 For a valid first-content timestamp, speed uses output tokens divided by the interval from
 first content to completion. Unknown/invalid first content falls back to request start;
-nonpositive durations are not measured. TTFT stays separate. Fixtures cover short responses,
+nonpositive durations are not measured. Live speed rings show the sum and average of measured
+per-agent rates over 30 seconds; the menu shows TTFT separately. Configure subscription balances
+under Settings → Cost → Sub 4 Tokens. Fixtures cover short responses,
 missing first content, performance scores, report statistics and history totals.
 The Linux remote relay uses the same timing. History cache versions advance with the formula,
 so available logs are reanalysed instead of retaining cached request-duration totals.

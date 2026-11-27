@@ -1123,7 +1123,7 @@
      "expect": {
       "c1": {
        "form": "live",
-       "score": 10.000000000000004,
+       "score": 10.000000000000005,
        "shown": 10,
        "provisional": true,
        "n": 3,
@@ -2236,6 +2236,14 @@
      {
       "tool": "Bash",
       "digest": "0000000000000000",
+      "callMs": 1800000000100,
+      "resultMs": 1800000000110,
+      "failed": false,
+      "model": "gpt-6.1-sol"
+     },
+     {
+      "tool": "Bash",
+      "digest": "0000000000000000",
       "callMs": 1800000000310,
       "resultMs": 1800000000320,
       "failed": false,
@@ -2719,7 +2727,7 @@
      "expect": {
       "g1": {
        "form": "resting",
-       "score": 919.6684383706373,
+       "score": 919.6684383706372,
        "shown": 920,
        "provisional": true,
        "n": 3,
@@ -7780,7 +7788,7 @@
     ]
    },
    {
-    "name": "an in-flight agent is estimated with its reference set's speed and thinking share",
+    "name": "an in-flight agent contributes no predicted thinking",
     "agents": [
      {
       "id": "a1",
@@ -7825,9 +7833,9 @@
      {
       "nowMs": 1000000012000,
       "expect": {
-       "liveThinking": 16.666666666666668,
-       "thinkingShare": 0.3333333333333333,
-       "weight": 150.0
+       "liveThinking": 0.0,
+       "thinkingShare": 0.0,
+       "weight": 0.0
       }
      }
     ]
@@ -7921,9 +7929,9 @@
      {
       "nowMs": 1000000006000,
       "expect": {
-       "liveThinking": 50.0,
-       "thinkingShare": 0.5,
-       "weight": 300.0
+       "liveThinking": 0.0,
+       "thinkingShare": 0.0,
+       "weight": 0.0
       }
      }
     ]
@@ -8037,15 +8045,15 @@
      {
       "nowMs": 1000000005000,
       "expect": {
-       "liveThinking": 25.0,
+       "liveThinking": 16.666666666666668,
        "thinkingShare": 0.25,
-       "weight": 300.0
+       "weight": 200.0
       },
       "agents": {
        "a1": {
-        "liveThinking": 25.0,
+        "liveThinking": 16.666666666666668,
         "thinkingShare": 0.25,
-        "weight": 300.0
+        "weight": 200.0
        },
        "a2": {
         "liveThinking": 0.0,
@@ -8062,15 +8070,15 @@
      {
       "nowMs": 1000000009000,
       "expect": {
-       "liveThinking": 25.0,
-       "thinkingShare": 0.25,
-       "weight": 300.0
+       "liveThinking": 0.0,
+       "thinkingShare": 0.0,
+       "weight": 0.0
       },
       "agents": {
        "a1": {
-        "liveThinking": 25.0,
-        "thinkingShare": 0.25,
-        "weight": 300.0
+        "liveThinking": 0.0,
+        "thinkingShare": 0.0,
+        "weight": 0.0
        },
        "a2": {
         "liveThinking": 0.0,
@@ -8250,29 +8258,9 @@
      {
       "nowMs": 1000000003000,
       "expect": {
-       "liveThinking": 30.0,
-       "thinkingShare": 0.3,
-       "weight": 300.0
-      },
-      "agents": {
-       "c1": {
-        "liveThinking": 16.666666666666668,
-        "thinkingShare": 0.25,
-        "weight": 200.0
-       },
-       "c2": {
-        "liveThinking": 13.333333333333334,
-        "thinkingShare": 0.4,
-        "weight": 100.0
-       }
-      }
-     },
-     {
-      "nowMs": 1000000007000,
-      "expect": {
-       "liveThinking": 20.0,
-       "thinkingShare": 0.4,
-       "weight": 150.0
+       "liveThinking": 0.0,
+       "thinkingShare": 0.0,
+       "weight": 0.0
       },
       "agents": {
        "c1": {
@@ -8281,9 +8269,29 @@
         "weight": 0.0
        },
        "c2": {
-        "liveThinking": 20.0,
-        "thinkingShare": 0.4,
-        "weight": 150.0
+        "liveThinking": 0.0,
+        "thinkingShare": 0.0,
+        "weight": 0.0
+       }
+      }
+     },
+     {
+      "nowMs": 1000000007000,
+      "expect": {
+       "liveThinking": 0.0,
+       "thinkingShare": 0.0,
+       "weight": 0.0
+      },
+      "agents": {
+       "c1": {
+        "liveThinking": 0.0,
+        "thinkingShare": 0.0,
+        "weight": 0.0
+       },
+       "c2": {
+        "liveThinking": 0.0,
+        "thinkingShare": 0.0,
+        "weight": 0.0
        }
       }
      }
@@ -8332,15 +8340,15 @@
      {
       "nowMs": 1000000003000,
       "expect": {
-       "liveThinking": 25.0,
-       "thinkingShare": 0.25,
-       "weight": 300.0
+       "liveThinking": 0.0,
+       "thinkingShare": 0.0,
+       "weight": 0.0
       },
       "agents": {
        "f1": {
-        "liveThinking": 25.0,
-        "thinkingShare": 0.25,
-        "weight": 300.0
+        "liveThinking": 0.0,
+        "thinkingShare": 0.0,
+        "weight": 0.0
        },
        "f2": {
         "liveThinking": 0.0,
@@ -8622,9 +8630,9 @@
      {
       "nowMs": 1000000003000,
       "expect": {
-       "liveThinking": 16.666666666666668,
-       "thinkingShare": 0.25,
-       "weight": 200.0
+       "liveThinking": 0.0,
+       "thinkingShare": 0.0,
+       "weight": 0.0
       },
       "groups": {
        "p1": {
@@ -8632,9 +8640,9 @@
          "p1",
          "q1"
         ],
-        "liveThinking": 16.666666666666668,
-        "thinkingShare": 0.25,
-        "weight": 200.0
+        "liveThinking": 0.0,
+        "thinkingShare": 0.0,
+        "weight": 0.0
        },
        "o1": {
         "members": [
@@ -8874,9 +8882,9 @@
      {
       "nowMs": 1000000005000,
       "expect": {
-       "liveThinking": 25.0,
+       "liveThinking": 16.666666666666668,
        "thinkingShare": 0.25,
-       "weight": 500.0
+       "weight": 400.0
       },
       "models": {
        "gpt-5.5": {
@@ -8888,11 +8896,6 @@
         "liveThinking": 0.0,
         "thinkingShare": 0.0,
         "weight": 200.0
-       },
-       "gpt-5.5-codex": {
-        "liveThinking": 8.333333333333334,
-        "thinkingShare": 0.25,
-        "weight": 100.0
        }
       }
      }

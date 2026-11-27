@@ -208,11 +208,11 @@ def case_cap_and_ties():
 
 
 def case_high_clamps():
-    """Three 500 ms Codex responses and ten 10 ms calls: N above its ceiling, U at its floor, H at zero."""
+    """Ten in-span calls test the ceiling; an earlier call is outside the decode span."""
     agents = [agent("e1", "codex", "tools", 1500)]
     responses = [resp("e%d" % i, "e1", i * 500, i * 500 + 500, 100, source="codex", model=GPT, first=i * 500 + 300,
                       inp=1000, cached=0, reasoning=50) for i in range(3)]
-    actions = [act(310, 320, model=GPT) for _ in range(10)]
+    actions = [act(100, 110, model=GPT)] + [act(310, 320, model=GPT) for _ in range(10)]
     # Three 200 ms decode intervals: T = 300 / 0.6 = 500 -> 10; R = 150 / 0.6 = 250 -> 12.5.
     # Calls lie inside the first interval; N = 10 / (600 / 60000) = 1000 -> ceiling 20; U = 50 -> 8.
     score = gm([("T", 10.0), ("L", 5000 / 300), ("N", 20.0), ("R", 12.5), ("H", 0.05), ("U", 8.0), ("S", 1 / 0.95)])

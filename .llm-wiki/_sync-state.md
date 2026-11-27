@@ -1,15 +1,13 @@
 # Documentation impact
 
-Base: `85cc4644` (the existing TPS/TTFT branch). Scope: Windows packaging/update URLs,
-portable tests and shared measurement fixtures. Operations are owned by `docs/windows-fork.md`;
-code contracts are summarized in modules, measurements, updates and testing pages.
+Scope: integrate the fork's measured TPS, TTFT, subscription settings, signing and replay
+changes with its Windows packaging, update and relay history changes on `main`.
+Public build/install/rollback instructions are owned by [Windows fork operations](../docs/windows-fork.md).
+The [data flow](architecture/data-flow.md), [measurements](concepts/measurements.md) and
+[Windows modules](modules/windows.md) cover the affected runtime contracts. The
+[testing guide](guides/testing.md) points to the independent specification checks.
 
-Cross-platform regression also covers the Linux relay's history duration, analysis-cache invalidation
-(Windows/macOS 12, Linux 7), and the Linux/macOS short-response test expectations. All changed source
-paths are covered by measurements, Windows modules and the public release notes.
-
-The local authority records machine installation and rollback identity. CodeGraph is unavailable
-on the Windows host; source inspection uses `rg` and direct reads. Native WPF controls keep the
-existing design and accessibility contracts; this change adds no UI controls or web locators.
+History cache versions remain 12 (Windows/macOS) and 7 (Linux). Private machine deployment
+facts are not part of the committed documentation.
 
 See [index](_index.md) and [schema](_schema.md).

@@ -240,7 +240,7 @@ def day_totals(agents):
             start, end = r["startMs"], r["endMs"]
             first = r.get("firstMs")
             decode_start = first if first is not None and start is not None and start <= first < end else start
-            measured = start is not None and 0 < end - start <= 15 * 60_000
+            measured = r.get("final", True) and start is not None and 0 < end - start <= 15 * 60_000
             if measured:
                 row["measuredOutput"] += r["output"]
                 row["measuredMs"] += end - decode_start

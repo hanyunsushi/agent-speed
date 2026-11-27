@@ -1,4 +1,5 @@
 import AppKit
+import OSLog
 
 /// Owns the menu bar item: a status item that hugs its content, showing the image drawn by `StatusItemArtist`.
 ///
@@ -6,6 +7,7 @@ import AppKit
 /// Clicks act on mouse down like native extras.
 @MainActor
 final class StatusItemController: NSObject, NSMenuDelegate {
+    private static let clicks = Logger(subsystem: "cc.agentspeed.clicks", category: "menu-bar")
     private static let autosaveName = "AgentSpeedStatusItem"
 
     private let model: AppModel
@@ -62,6 +64,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         if isSecondary {
             scheduleQuickMenu()
         } else {
+            Self.clicks.notice("action=speed")
             model.commands?.toggleDashboard()
             reapplyHighlightAfterTracking()
         }

@@ -85,10 +85,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, AppCommands {
             return
         }
         #endif
+        CodexTelemetry.shared.start()
         let model = Self.makeModel()
         model.commands = self
         self.model = model
         model.activate(live: true)
+        model.subscriptionBalances.start()
 
         let dashboard = DashboardController(model: model)
         self.dashboard = dashboard
@@ -211,6 +213,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, AppCommands {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        model?.subscriptionBalances.stop()
         updateScheduler?.stop()
         boardWindows?.shutdown()
         orbs?.shutdown()

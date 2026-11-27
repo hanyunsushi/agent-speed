@@ -302,6 +302,29 @@ public sealed record SpeedSnapshot(
         ? HostSubsetPeaks.TryGetValue(key, out var hostPeak) ? hostPeak : null
         : SubsetPeaks.TryGetValue(key.Sources, out var peak) ? peak : null;
 
+    /// <summary>Arithmetic mean over agents with measured output in this live window; missing/idle agents are excluded.</summary>
+    public Rate AverageLive
+    {
+        get
+        {
+            var contributors = Agents.Where(a => a.Live.Output > 0 && double.IsFinite(a.Live.Output)).ToArray();
+            return contributors.Length == 0 ? Rate.Zero
+                : new Rate(contributors.Average(a => a.Live.Output), contributors.Average(a => a.Live.Total));
+        }
+    }
+
+    public Engine.MeasuredRateWindow IntervalRates { get; init; } = Engine.MeasuredRateWindow.Empty;
+
+    /// The rate that drives the shared speed state. A measured 30-second window wins over the
+    /// instantaneous live estimate while it is still current; after a full measured-window idle
+    /// gap, the live zero is allowed to put the status back into standby.
+    public Rate StatusRate => IntervalRates.SampleCount > 0
+        && IntervalRates.EndedAtMs is { } ended
+        && Timestamp != DateTimeOffset.MinValue
+        && Timestamp - DateTimeOffset.FromUnixTimeMilliseconds(ended) <= TimeSpan.FromMilliseconds(Engine.MeasuredRateWindow.DurationMs)
+        ? IntervalRates.Total
+        : Live;
+
     public static SpeedSnapshot Empty { get; } = new(
         DateTimeOffset.MinValue,
         MonitorState.Starting(0),

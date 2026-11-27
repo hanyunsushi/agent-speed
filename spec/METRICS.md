@@ -2358,6 +2358,8 @@ responses with the same model within 30 minutes (any agent), else with the same 
 Only measured responses are ever used as a speed reference.
 
 ### 6.3 Live rate
+
+**Fork override:** live/history values use confirmed measurements only; in-flight and unfinalized estimates below are disabled. Codex main readouts require Agent Speed’s own transport telemetry (request/completion events and measured TTFT); transcript item write time is not a first-token timestamp. Main token readouts use a separate 30-second window ending at the latest valid completed response: per-Agent Σ tokens / Σ decode seconds, then sum and arithmetic mean across those Agents. Idle time holds the last measured result. Existing live/report/chart telemetry retains its measured-only 3-second window. See [measured-rate contract](../docs/fork-measured-rates.md) for full timing rules, paired rings and TTFT placement.
 Window `W = 3000 ms`, interval `[nowMs - W, nowMs]`.
 
 - Measured: for every measured response, `output * overlap(interval, [start', end]) / (end - start')`.
@@ -2513,11 +2515,11 @@ Per agent `a` at `nowMs`, evaluated on every engine tick (500 ms) with that tick
 - The **sample** (有效計時請求) is the agent's measured responses (3.3) with `nowMs − 30 min ≤ endMs ≤ nowMs`, the
   newest 20 by `endMs`, ties by `key` (ordinal, UTF-16 code units: the smaller key is newer). `n` is its size;
   `n < 3` → the agent has **no score**. Responses are retained 30 minutes anyway (6.1).
-- `spanStart` = the smallest `startMs'` (3.3, with the 500 ms rule) of the sample.
+- `spanStart` = the smallest `decodeStartMs` (3.3) of the sample.
 - `C` = the agent's completed tool calls: the actions in its storage (6.10: the last 64 in file order, seeded ones
   included) with a result, `callMs ≥ spanStart`, `resultMs ≤ nowMs` and `0 ≤ resultMs − callMs ≤ 15 min`. Sources
   without actions (6.10 table) have none.
-- `activeMs` = the length of the union of the sample's intervals `[startMs', endMs]` and `C`'s intervals
+- `activeMs` = the length of the union of the sample's intervals `[decodeStartMs, endMs]` and `C`'s intervals
   `[callMs, resultMs]`: parallel tool calls and the time a sub-agent works while its parent waits count once.
 
 #### Components
@@ -2742,7 +2744,7 @@ keeps per local day, source and raw model (the model as logged; the empty string
   emits them (content order; Factory Droid's responses when a read cycle allocates them, 4.16).
 - **Online union rule** (this section and live reporting, 11.10). Per agent and per model of the record (history: the
   raw model; reports: the resolved id, 11.3) keep `coveredUntil`, initially none. Each interval `[s, e]` — a measured
-  response's `[startMs', endMs]`, a counted call's `[callMs, resultMs]` — taken in completion order adds
+  response's `[decodeStartMs, endMs]`, a counted call's `[callMs, resultMs]` — taken in completion order adds
   `max(0, e − max(s, coveredUntil))` (`e − s` while there is no `coveredUntil`) to the `activeMs` of the record of the
   day of `e`, then `coveredUntil = max(coveredUntil, e)`. Parallel calls and the time a sub-agent works while the agent
   waits count once, and the sum is computed incrementally; an interval that completes late but started before an
@@ -3727,7 +3729,7 @@ The ledger holds the increments since the last build (or discard) of a report, i
 **Counting a response.** A response key (3.4, 4.4) becomes *counted* at its first emission when all hold: the engine
 is running live (not seeding, 6.4), `endMs ≥ nowMs − 120 000` (the `responseCompleted` rule of 6.4), and its source is
 enabled. Counting adds to the ledger: `requests` + 1; `output`, `input`, `cachedInput`, `cacheWriteInput`,
-`reasoning`; `measuredOutput` = `output` and `measuredMs` = `endMs − startMs'` (3.3) when the response is measured,
+`reasoning`; `measuredOutput` = `output` and `measuredMs` = `endMs − decodeStartMs` (3.3) when the response is measured,
 else 0; `costMicroUsd` (9.3) when known, else `unpricedRequests` + 1. A key that was not counted at its first emission
 is never counted later (it is history).
 
@@ -4112,7 +4114,7 @@ the completions counted (below) since the previous build:
 | Field | Value (each completion adds) |
 | --- | --- |
 | `source` | the agent's source; one of the entry's `sources` |
-| `n`, `outputSum`, `durationMsSum` | a measured response: 1, its `output`, its duration `endMs − startMs'` (3.3) |
+| `n`, `outputSum`, `durationMsSum` | a measured response: 1, its `output`, its duration `endMs − decodeStartMs` (3.3) |
 | `latencyBins` | sparse `[[k, count], …]`, ascending `k`, only counts ≥ 1: the response's `firstMs − startMs` in bucket `k` of 6.11 when both exist and `firstMs ≥ startMs` |
 | `reasonN`, `reasonOutput`, `reasonDurationMsSum` | a response with `min(reasoning, output) > 0` of a source other than DeepSeek Harness: 1, that minimum, its duration |
 | `cacheN`, `cacheInput`, `cacheCached` | a response with `input > 0` of a source other than Hermes Agent: 1, `input`, `cachedInput` |
@@ -4136,7 +4138,7 @@ seeding has finished (6.4). Transient waits leave it on: a backoff, a `Retry-Aft
 2. a **tool call** (6.10) counts once, when its first result is read live (not while seeding) with
    `resultMs ≥ nowMs − 120 000`, `0 ≤ resultMs − callMs ≤ 15 min` and its agent's source enabled, under the resolved
    id of the action's `model` (the response that issued it) and its agent's source;
-3. each counted interval (`[startMs', endMs]`, `[callMs, resultMs]`) adds to `activeMs` by the online union rule
+3. each counted interval (`[decodeStartMs, endMs]`, `[callMs, resultMs]`) adds to `activeMs` by the online union rule
    (6.11), with one `coveredUntil` per agent and resolved id, kept in memory until a relaunch.
 
 When the ledger already holds 100 000 responses (Σ `n`), a further response is dropped, not deferred, and likewise for
