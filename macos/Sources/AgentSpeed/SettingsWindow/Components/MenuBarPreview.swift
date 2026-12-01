@@ -16,25 +16,12 @@ struct MenuBarPreview: View {
     var body: some View {
         let settings = model.settings
         let dark = colorScheme == .dark
-        let value = settings.redline * Self.sampleFraction
         let shape = RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
         ZStack(alignment: .top) {
             PreviewWallpaper(dark: dark)
             HStack(spacing: 14) {
                 Spacer(minLength: 0)
-                if settings.liveUnit == .tokens {
-                    tokenSample(value: value, dark: dark)
-                } else {
-                    StatusItemSample(
-                    mode: settings.barMode,
-                    colored: settings.barColoredGlyph,
-                    showsUnit: settings.barShowsUnit,
-                    value: value,
-                    heat: HeatPalette.heat(value: value, redline: settings.redline),
-                    unit: model.l10n("unit.tokS"),
-                    dark: dark
-                    )
-                }
+                statusItemSample
                 Group {
                     Image(systemName: "wifi")
                     Image(systemName: "battery.75percent")
@@ -61,13 +48,16 @@ struct MenuBarPreview: View {
         .accessibilityHidden(true)
     }
 
-    /// Use the actual paired-ring painter so the settings preview follows all three display modes.
-    private func tokenSample(value: Double, dark: Bool) -> some View {
+    /// Use the menu bar painter for both live units so the quota preview matches the installed item.
+    private var statusItemSample: some View {
         var state = StatusItemState(model: model, time: Clock.now)
-        state.value = SpeedFormat.speed(value)
-        state.averageValue = SpeedFormat.speed(value / 2)
+        if state.layout.tokenRings {
+            let value = model.settings.redline * Self.sampleFraction
+            state.value = SpeedFormat.speed(value)
+            state.averageValue = SpeedFormat.speed(value / 2)
+            state.averageRing = .init(fraction: Self.sampleFraction / 2, fillOpacity: 1, glow: 0)
+        }
         state.ring = .init(fraction: Self.sampleFraction, fillOpacity: 1, glow: 0)
-        state.averageRing = .init(fraction: Self.sampleFraction / 2, fillOpacity: 1, glow: 0)
         return Image(nsImage: StatusItemArtist.image(for: state))
             .padding(.horizontal, 6)
             .frame(height: 22)
@@ -102,48 +92,6 @@ struct MenuBarPreview: View {
         components.minute = 41
         let date = Calendar(identifier: .gregorian).date(from: components) ?? Date()
         return date.formatted(Date.FormatStyle().weekday(.abbreviated).hour().minute().locale(model.l10n.locale))
-    }
-}
-
-/// The status item content: gauge glyph, the value tight against it, and the unit.
-private struct StatusItemSample: View {
-    let mode: BarDisplayMode
-    let colored: Bool
-    let showsUnit: Bool
-    let value: Double
-    let heat: Double
-    let unit: String
-    let dark: Bool
-
-    var body: some View {
-        HStack(spacing: StatusItemLayout.glyphGap) {
-            if mode.showsGlyph {
-                GaugeGlyph(
-                    fraction: heat,
-                    fill: colored ? HeatPalette.color(heat, dark: dark).color : Color.primary,
-                    track: Color.primary.opacity(0.25),
-                    lineWidth: StatusItemLayout.glyphLineWidth
-                )
-                .frame(width: StatusItemLayout.glyphDiameter, height: StatusItemLayout.glyphDiameter)
-                .transition(.opacity)
-            }
-            if mode.showsValue {
-                HStack(alignment: .firstTextBaseline, spacing: StatusItemLayout.unitGap) {
-                    Text(SpeedFormat.speed(value))
-                        .font(Font(StatusItemLayout.valueFont as CTFont))
-                    if showsUnit {
-                        Text(unit)
-                            .font(Font(StatusItemLayout.unitFont as CTFont))
-                            .foregroundStyle(.secondary)
-                            .transition(.opacity)
-                    }
-                }
-                .transition(.opacity)
-            }
-        }
-        .padding(.horizontal, 6)
-        .frame(height: 22)
-        .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
     }
 }
 

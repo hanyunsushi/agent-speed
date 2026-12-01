@@ -31,10 +31,9 @@ struct StatusItemLayout: Equatable {
     let height: CGFloat
     /// The money block's width (gap included); 0 without it.
     var secondaryWidth: CGFloat = 0
-    var balanceWidth: CGFloat = 0
-    static let balanceGap: CGFloat = 6
-    static var balanceFont: NSFont { .monospacedSystemFont(ofSize: 12, weight: .medium) }
-    var balanceX: CGFloat { secondaryX - balanceWidth }
+    var accessoryWidth: CGFloat = 0
+    static let accessoryGap: CGFloat = 6
+    var accessoryX: CGFloat { secondaryX - accessoryWidth }
     /// The network block's width (gap included); 0 without it.
     var trafficWidth: CGFloat = 0
     /// The intelligence block's width (gap included), after the network block; 0 without it.
@@ -81,7 +80,7 @@ struct StatusItemLayout: Equatable {
     /// Total status item length.
     var length: CGFloat {
         if tokenRings {
-            return Self.padding * 2 + Self.tokenRingDiameter * 2 + Self.tokenRingGap + balanceWidth + secondaryWidth + readoutWidth
+            return Self.padding * 2 + Self.tokenRingDiameter * 2 + Self.tokenRingGap + accessoryWidth + secondaryWidth + readoutWidth
         }
         var width = Self.padding * 2
         if showsGlyph { width += Self.glyphDiameter }
@@ -89,7 +88,7 @@ struct StatusItemLayout: Equatable {
         if showsValue { width += valueWidth }
         if unit != nil { width += Self.unitGap + unitWidth }
         if ttft != nil { width += Self.ttftGap + ttftWidth }
-        return width + balanceWidth + secondaryWidth + readoutWidth
+        return width + accessoryWidth + secondaryWidth + readoutWidth
     }
 
     /// Left edge of the money block (its gap starts here).

@@ -57,14 +57,14 @@ struct StatusItemMeasuredTests {
         model.subscriptionBalances = SubscriptionBalanceState(defaults: defaults, legacy: nil)
         model.subscriptionBalances.showsMenuBar = true
         let state = StatusItemState(model: model, time: 0)
-        #expect(state.balance != nil)
-        #expect(state.layout.balanceX == StatusItemLayout.padding + StatusItemLayout.tokenRingDiameter * 2 + StatusItemLayout.tokenRingGap)
-        #expect(state.layout.secondaryX == state.layout.balanceX + state.layout.balanceWidth)
+        #expect(state.accessory != nil)
+        #expect(state.layout.accessoryX == StatusItemLayout.padding + StatusItemLayout.tokenRingDiameter * 2 + StatusItemLayout.tokenRingGap)
+        #expect(state.layout.secondaryX == state.layout.accessoryX + state.layout.accessoryWidth)
         model.subscriptionBalances = SubscriptionBalanceState(defaults: defaults, legacy: nil)
         model.subscriptionBalances.showsMenuBar = false
         let hidden = StatusItemState(model: model, time: 0)
-        #expect(hidden.balance == nil)
-        #expect(state.layout.length - hidden.layout.length == state.layout.balanceWidth)
+        #expect(hidden.accessory == nil)
+        #expect(state.layout.length - hidden.layout.length == state.layout.accessoryWidth)
     }
 
     @Test func builtInQuotaReplacesBalanceInTheSameSlotAndPersists() throws {
@@ -89,27 +89,87 @@ struct StatusItemMeasuredTests {
         model.store.publishLive(snapshot)
 
         let balance = StatusItemState(model: model, time: 0)
-        #expect(balance.balance == model.subscriptionBalances.menuBarTitle)
+        #expect(balance.accessory == .balance(model.subscriptionBalances.menuBarTitle))
         settings.barAccessory = SourceKind.codex.rawValue
         let quota = StatusItemState(model: model, time: 0)
-        #expect(quota.balance == "Codex 5h · 5%")
-        #expect(quota.layout.balanceX == balance.layout.balanceX)
+        #expect(quota.accessory == .quota(percent: 5))
+        #expect(quota.accessory?.text == "5")
+        #expect(quota.layout.accessoryX == balance.layout.accessoryX)
         #expect(quota.layout.tokenRings && model.subscriptionBalances.showsMenuBar)
         #expect(model.statusItemAccessory?.spoken.contains("5% used") == true)
 
         model.subscriptionBalances.showsMenuBar = false
         settings.barQuotaPeriod = .sevenDay
-        #expect(StatusItemState(model: model, time: 0).balance == "Codex 7d · 31%")
+        let weekly = StatusItemState(model: model, time: 0)
+        #expect(weekly.accessory == .quota(percent: 31))
+        #expect(weekly.accessory?.text == "31")
+        #expect(weekly.layout.accessoryWidth == quota.layout.accessoryWidth)
         let reloaded = AppSettings(defaults: defaults)
         #expect(reloaded.barAccessory == SourceKind.codex.rawValue)
         #expect(reloaded.barQuotaPeriod == .sevenDay)
 
         settings.quotaCodex = false
-        #expect(StatusItemState(model: model, time: 0).balance == "Codex —")
+        let unavailable = StatusItemState(model: model, time: 0)
+        #expect(unavailable.accessory == .quota(percent: nil))
+        #expect(unavailable.accessory?.text == "—")
         settings.barAccessory = StatusItemAccessory.off
-        #expect(StatusItemState(model: model, time: 0).balance == nil)
+        #expect(StatusItemState(model: model, time: 0).accessory == nil)
         defaults.set(SourceKind.opencode.rawValue, forKey: "barAccessory")
         #expect(AppSettings(defaults: defaults).barAccessory == StatusItemAccessory.balances)
+    }
+
+    @Test(arguments: [2, 100])
+    func quotaPercentageUsesTheSameCenteredRingAsSpeed(percent: Int) throws {
+        _ = NSApplication.shared
+        let suite = "MenuBarQuotaText.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let settings = AppSettings(defaults: defaults)
+        let model = AppModel(settings: settings,
+            updates: UpdateController(configuration: .current(environment: [:]), store: UpdateStore(defaults: defaults)))
+        model.l10n.apply(.zhHans)
+        settings.liveUnit = .tokens
+        settings.barMode = .glyphValue
+        settings.barAccessory = SourceKind.codex.rawValue
+        settings.barQuotaPeriod = .sevenDay
+        settings.barSecondary = false
+        settings.barTraffic = .off
+        settings.barIntelligence = false
+
+        let now = QuotaController.nowMs()
+        let groupName = model.l10n("quota.window.credits")
+        var snapshot = SpeedSnapshot.empty
+        snapshot.codexQuota = QuotaSnapshot(source: .codex, observedMs: now, windows: [
+            .init(kind: .sevenDay, name: groupName, usedPercent: Double(percent), resetsAtMs: now + 1_800_000),
+        ])
+        model.store.publishLive(snapshot)
+        var state = StatusItemState(model: model, time: 0)
+        let label = String(percent)
+        #expect(state.accessory?.text == label)
+        state.value = label
+        state.ring = .init(fraction: Double(percent) / 100, fillOpacity: 1, glow: 0)
+        let ringWidth = Int(StatusItemLayout.tokenRingDiameter * 2)
+        let speedStart = Int(StatusItemLayout.padding * 2)
+        let quotaStart = Int((state.layout.accessoryX + StatusItemLayout.tokenRingGap) * 2)
+        #expect(quotaStart + ringWidth == Int(state.layout.secondaryX * 2))
+        let size = NSSize(width: state.layout.length, height: state.layout.height)
+        for dark in [false, true] {
+            let bitmap = try #require(StatusItemArtist.render(state, dark: dark, size: size))
+            let pixels = NSBitmapImageRep(cgImage: bitmap)
+            let matchesSpeedRing = (0..<pixels.pixelsHigh).allSatisfy { y in
+                (0..<ringWidth).allSatisfy { offset in
+                    pixels.colorAt(x: speedStart + offset, y: y) == pixels.colorAt(x: quotaStart + offset, y: y)
+                }
+            }
+            #expect(matchesSpeedRing)
+            let midY = pixels.pixelsHigh / 2
+            let hasCenteredInk = ((midY - 4)...(midY + 4)).contains { y in
+                (quotaStart + 12..<quotaStart + ringWidth - 12).contains { x in
+                    (pixels.colorAt(x: x, y: y)?.alphaComponent ?? 0) > 0.5
+                }
+            }
+            #expect(hasCenteredInk)
+        }
     }
 
     @Test func allThreeDisplayChoicesControlBothRingsImmediately() throws {

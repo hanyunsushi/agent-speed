@@ -55,11 +55,17 @@ enum StatusItemArtist {
             if layout.showsGlyph { drawGauge(state, palette: palette, layout: layout, in: context) }
             if layout.showsValue { drawText(state, palette: palette, layout: layout) }
         }
-        if let balance = state.balance {
-            let font = StatusItemLayout.balanceFont
-            let text = NSAttributedString(string: balance, attributes: [.font: font, .foregroundColor: palette.primary.nsColor])
-            text.draw(at: CGPoint(x: layout.balanceX + StatusItemLayout.balanceGap,
-                                 y: (layout.height / 2 + font.capHeight / 2 - 0.5).rounded() - font.ascender))
+        if let accessory = state.accessory {
+            switch accessory {
+            case .balance(let text):
+                StatusItemAccessoryText(text).draw(in: context, x: layout.accessoryX + StatusItemLayout.accessoryGap,
+                                                   height: layout.height, color: palette.primary.cgColor)
+            case .quota(let percent):
+                let ring = StatusItemState.Ring(fraction: Double(percent ?? 0) / 100, fillOpacity: 1, glow: 0)
+                drawTokenRing(accessory.text, showsRing: true, ring: ring, colored: state.colored,
+                              x: layout.accessoryX + StatusItemLayout.tokenRingGap, height: layout.height,
+                              palette: palette, context: context)
+            }
         }
         state.secondary?.draw(at: layout.secondaryX, height: layout.height, palette: palette)
         state.traffic?.draw(at: layout.readoutX, height: layout.height, palette: palette)

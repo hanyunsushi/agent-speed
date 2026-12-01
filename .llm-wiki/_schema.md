@@ -1,7 +1,7 @@
 ---
 title: Agent Speed fork wiki schema
-updated: 2026-11-27
-last_synced_commit: ed218a026105b11c1ea5009fefd99dfa718c7015
+updated: 2026-12-01
+last_synced_commit: 3ba193060a043ac2a94b5de342f7da4c7d900fb0
 commit_policy: committed
 authority_entry: ../docs/windows-fork.md
 ---

@@ -20,7 +20,19 @@ struct StatusItemAccessory: Equatable {
         }
     }
 
-    var text: String
+    enum Display: Equatable {
+        case balance(String)
+        case quota(percent: Int?)
+
+        var text: String {
+            switch self {
+            case .balance(let text): return text
+            case .quota(let percent): return percent.map { String($0) } ?? "—"
+            }
+        }
+    }
+
+    var display: Display
     var spoken: String
 
     static func choice(_ raw: String?, sources: [SourceKind]) -> String {
@@ -32,13 +44,12 @@ struct StatusItemAccessory: Equatable {
                         quota: (SourceKind) -> StatusItemAccessory?) -> StatusItemAccessory? {
         if selection == off { return nil }
         if let source = SourceKind(rawValue: selection) { return quota(source) }
-        return balanceText().map { StatusItemAccessory(text: $0, spoken: $0) }
+        return balanceText().map { StatusItemAccessory(display: .balance($0), spoken: $0) }
     }
 
     static func quota(name: String, line: SourceQuotaLine?) -> StatusItemAccessory {
-        guard let line else { return .init(text: "\(name) —", spoken: "\(name) —") }
-        let percent = (line.estimated ? "≈" : "") + line.percentText
-        return .init(text: "\(name) \(line.label) · \(percent)", spoken: "\(name), \(line.spoken)")
+        let spoken = line.map { "\(name), \($0.spoken)" } ?? "\(name) —"
+        return .init(display: .quota(percent: line?.percent), spoken: spoken)
     }
 }
 

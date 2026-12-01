@@ -14,9 +14,14 @@ until it expires; a fully idle replay returns to standby.
 completion independently of transcript write time.
 
 The menu bar/taskbar slot after the speed rings can show Sub 4 Tokens, a local source's dashboard
-quota, or nothing. The quota readout keeps the Sources section's used percentage and estimate
-marker. Its optional window filter never substitutes another quota or the balance on missing data.
+quota, or nothing. The quota readout uses the Sources section's used percentage. The window filter
+selects the configured quota and shows a dash when that quota is unavailable.
 See [extra readout](../../docs/fork-subscription-balances.md#extra-readout).
+
+On macOS, the quota uses the speed-ring painter with the percent value centered inside the ring as a number.
+VoiceOver reads the source, window and estimate details. Both the menu bar and its settings preview use
+`StatusItemArtist`. `StatusItemAccessoryText` measures and draws balance text with a Core Text line
+and native Core Foundation attributes to avoid the AppKit font fallback crash on macOS 27.0.1.
 
 History analysis version 12 (Windows/macOS) and 7 (Linux) invalidate cached analysis when upgrading from request-duration builds;
 available logs are reanalysed. The bundled Linux relay uses the same positive decode durations.

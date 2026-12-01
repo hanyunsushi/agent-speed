@@ -17,7 +17,7 @@ struct StatusItemState: Equatable {
     var traffic: StatusItemTraffic?
     var intelligence: StatusItemIntelligence?
     /// The shared balance / source-quota slot after the rings.
-    var balance: String?
+    var accessory: StatusItemAccessory.Display?
 
     static let glowFade: TimeInterval = 0.35
 
@@ -36,10 +36,13 @@ struct StatusItemState: Equatable {
             averageRing = Ring(fraction: HeatPalette.heat(value: model.snapshot.intervalRates.average.output, redline: model.settings.redline), fillOpacity: 1, glow: 0)
             averageValue = model.snapshot.intervalRates.sampleCount == 0 ? "—" : SpeedFormat.speed(model.snapshot.intervalRates.average.output)
         }
-        balance = model.statusItemAccessory?.text
-        if let balance {
-            layout.balanceWidth = StatusItemLayout.balanceGap +
-                (balance as NSString).size(withAttributes: [.font: StatusItemLayout.balanceFont]).width.rounded(.up)
+        accessory = model.statusItemAccessory?.display
+        switch accessory {
+        case .balance(let text):
+            layout.accessoryWidth = StatusItemLayout.accessoryGap + StatusItemAccessoryText(text).width.rounded(.up)
+        case .quota:
+            layout.accessoryWidth = StatusItemLayout.tokenRingGap + StatusItemLayout.tokenRingDiameter
+        case nil: break
         }
         value = parts.text
         idle = gauge.tier == .idle

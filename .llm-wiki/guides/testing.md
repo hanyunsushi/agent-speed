@@ -11,4 +11,8 @@ Upstream CI also runs specification fixtures, Linux relays and macOS verificatio
 Run performance/allocation tests on a quiet machine; runtime tiering can cause a transient allocation.
 Do not weaken those assertions to hide an environmental failure.
 
+Run `swift test --package-path macos --filter 'StatusItem|MenuBar'` for the macOS menu bar.
+`StatusItemMeasuredTests` checks that the Codex quota renders identically to a speed ring
+with the same value and that the digits are centered in both appearances.
+
 See [setup](setup.md) and [measurements](../concepts/measurements.md).
