@@ -1,6 +1,7 @@
 using AgentSpeed.Presentation.Cost;
 using AgentSpeed.Presentation.Formatting;
 using AgentSpeed.Presentation.Heat;
+using AgentSpeed.Presentation.Quota;
 using AgentSpeed.Presentation.Settings;
 
 namespace AgentSpeed.Taskbar;
@@ -30,7 +31,7 @@ internal sealed record TaskbarState(
     double Offset = 0,
     double? AverageValue = null,
     bool TokensMeasured = true,
-    string? BalanceText = null)
+    BarAccessory? Accessory = null)
 {
     public static TaskbarState Initial { get; } = new(
         false, 0, SpeedTier.Idle, HeatMath.DefaultRedline, BarDisplayMode.GlyphAndValue, true, true, true, false, false,
@@ -38,7 +39,9 @@ internal sealed record TaskbarState(
 
     /// <summary>True when a change affects the widget's size or layout (not just its content).</summary>
     public bool LayoutDiffers(TaskbarState other) =>
-        BalanceText != other.BalanceText || (AverageValue is null) != (other.AverageValue is null) || Mode != other.Mode || ShowUnit != other.ShowUnit || UnitText != other.UnitText || Enabled != other.Enabled
+        (Accessory is BarAccessory.Quota) != (other.Accessory is BarAccessory.Quota)
+        || (Accessory as BarAccessory.Balance)?.Text != (other.Accessory as BarAccessory.Balance)?.Text
+        || (AverageValue is null) != (other.AverageValue is null) || Mode != other.Mode || ShowUnit != other.ShowUnit || UnitText != other.UnitText || Enabled != other.Enabled
         || (Secondary is null) != (other.Secondary is null) || Secondary?.Live.Unit != other.Secondary?.Live.Unit
         || Secondary?.Today.Unit != other.Secondary?.Today.Unit || Secondary?.Live.Label != other.Secondary?.Live.Label
         || (Traffic is null) != (other.Traffic is null) || Traffic?.Bits != other.Traffic?.Bits

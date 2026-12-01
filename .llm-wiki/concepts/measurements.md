@@ -18,8 +18,9 @@ quota, or nothing. The quota readout uses the Sources section's used percentage.
 selects the configured quota and shows a dash when that quota is unavailable.
 See [extra readout](../../docs/fork-subscription-balances.md#extra-readout).
 
-On macOS, the quota uses the speed-ring painter with the percent value centered inside the ring as a number.
-VoiceOver reads the source, window and estimate details. Both the menu bar and its settings preview use
+On macOS and Windows, the quota uses the speed-ring painter with the used percentage centered as a number.
+On Windows the quota cell has a fixed size, on horizontal and vertical taskbars. Its tooltip and
+accessible name retain the source, window and estimate details. On macOS both the menu bar and its settings preview use
 `StatusItemArtist`. `StatusItemAccessoryText` measures and draws balance text with a Core Text line
 and native Core Foundation attributes to avoid the AppKit font fallback crash on macOS 27.0.1.
 

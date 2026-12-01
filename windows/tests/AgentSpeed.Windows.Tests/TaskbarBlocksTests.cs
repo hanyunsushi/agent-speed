@@ -4,6 +4,7 @@ using AgentSpeed.Presentation.Formatting;
 using AgentSpeed.Presentation.Localization;
 using AgentSpeed.Core.Perf;
 using AgentSpeed.Presentation.Perf;
+using AgentSpeed.Presentation.Quota;
 using AgentSpeed.Taskbar;
 using AgentSpeed.Presentation.Settings;
 using AgentSpeed.Presentation.Orb;
@@ -79,8 +80,59 @@ public class TaskbarBlocksTests
             Assert.False(pictures[0].SequenceEqual(pictures[1]));
             Assert.False(pictures[0].SequenceEqual(pictures[2]));
             Assert.False(pictures[1].SequenceEqual(pictures[2]));
-            Assert.True(renderer.MeasureLength(baseline with { BalanceText = "Provider $20" }, 1, false) > renderer.MeasureLength(baseline, 1, false));
-            Assert.True(renderer.MeasureLength(baseline with { BalanceText = "Provider $20" }, 1, true) > renderer.MeasureLength(baseline, 1, true));
+            var balance = baseline with { Accessory = new BarAccessory.Balance("Provider $20") };
+            Assert.True(renderer.MeasureLength(balance, 1, false) > renderer.MeasureLength(baseline, 1, false));
+            Assert.True(renderer.MeasureLength(balance, 1, true) > renderer.MeasureLength(baseline, 1, true));
+            return true;
+        });
+    }
+
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    public void QuotaRingKeepsItsSizeAndDrawsEvenWhenUnavailableOrSpeedIsGlyphOnly(bool vertical, bool pairedSpeed)
+    {
+        OnStaThread(() =>
+        {
+            var renderer = new TaskbarRenderer();
+            var plain = TaskbarState.Initial with
+            {
+                Enabled = true, Mode = BarDisplayMode.GlyphOnly, AverageValue = pairedSpeed ? 60 : null,
+            };
+            var unavailable = plain with { Accessory = new BarAccessory.Quota(null, "Codex —") };
+            var full = plain with { Accessory = new BarAccessory.Quota(100, "Codex, 100% used") };
+            var plainLength = renderer.MeasureLength(plain, 1, vertical);
+            var length = renderer.MeasureLength(unavailable, 1, vertical);
+            Assert.True(length > plainLength);
+            Assert.Equal(length, renderer.MeasureLength(full, 1, vertical));
+            Assert.False(full.LayoutDiffers(unavailable));
+
+            var width = vertical ? 40 : length;
+            var height = vertical ? length : 40;
+            var bytes = width * height * 4;
+            var buffer = Marshal.AllocHGlobal(bytes);
+            try
+            {
+                byte[] RenderAccessory(TaskbarState state)
+                {
+                    renderer.Render(state, new BarScene(), width, height, 1, vertical, false, false, buffer, bytes);
+                    var pixels = new byte[bytes];
+                    Marshal.Copy(buffer, pixels, 0, bytes);
+                    return pixels.Where((_, index) => index % 4 == 3 &&
+                        (vertical ? index / (4 * width) : index / 4 % width) >= plainLength).ToArray();
+                }
+
+                var track = RenderAccessory(unavailable);
+                var filled = RenderAccessory(full);
+                Assert.Contains(track, alpha => alpha > 10);
+                Assert.False(track.SequenceEqual(filled));
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(buffer);
+            }
             return true;
         });
     }

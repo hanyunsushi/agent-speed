@@ -10,8 +10,11 @@ namespace AgentSpeed.Presentation.Quota;
 public enum BarQuotaPeriod { Automatic, FiveHour, SevenDay }
 
 /// <summary>One optional readout in the taskbar slot after the speed rings.</summary>
-public sealed record BarAccessory(string Text, string Spoken)
+public abstract record BarAccessory(string Spoken)
 {
+    public sealed record Balance(string Text) : BarAccessory(Text);
+    public sealed record Quota(int? Percent, string Description) : BarAccessory(Description);
+
     public const string Balances = "balance";
     public const string Off = "off";
 
@@ -43,7 +46,7 @@ public sealed record BarAccessory(string Text, string Spoken)
 
         if (Source(settings.BarAccessoryChoice) is not { } source)
         {
-            return balance() is { } text ? new BarAccessory(text, text) : null;
+            return balance() is { } text ? new Balance(text) : null;
         }
 
         var name = loc[DisplayText.SourceKey(source)];
@@ -58,11 +61,10 @@ public sealed record BarAccessory(string Text, string Spoken)
             };
             if (line is not null)
             {
-                var percent = (line.Estimated ? "≈" : "") + line.PercentText;
-                return new BarAccessory($"{name} {line.Label} · {percent}", $"{name}, {line.CardSpoken}");
+                return new Quota(line.Percent, $"{name}, {line.CardSpoken}");
             }
         }
 
-        return new BarAccessory($"{name} —", $"{name} —");
+        return new Quota(null, $"{name} —");
     }
 }

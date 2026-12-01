@@ -25,13 +25,18 @@ public sealed class BarAccessoryTests
 
         BarAccessory? Read(AppSettings s) => BarAccessory.Read(s, state, () => "Subscription $25", Now, En, null);
 
-        Assert.Equal("Subscription $25", Read(AppSettings.Default)?.Text);
+        Assert.Equal("Subscription $25", Assert.IsType<BarAccessory.Balance>(Read(AppSettings.Default)).Text);
         Assert.Null(Read(settings with { BarAccessoryChoice = BarAccessory.Off }));
-        Assert.Equal("Codex 5h · 5%", Read(settings)?.Text);
-        Assert.Contains("5% used", Read(settings)!.Spoken, StringComparison.Ordinal);
-        Assert.Equal("Codex 7d · 41%", Read(settings with { BarQuotaPeriod = BarQuotaPeriod.SevenDay })?.Text);
-        Assert.Equal("Codex —", Read(settings with { Quota = settings.Quota with { Codex = false } })?.Text);
-        Assert.Equal("Codex —", BarAccessory.Read(settings, QuotaState.Empty, () => "Subscription $25", Now, En, null)?.Text);
+        var automatic = Assert.IsType<BarAccessory.Quota>(Read(settings));
+        Assert.Equal(5, automatic.Percent);
+        Assert.StartsWith("Codex,", automatic.Spoken, StringComparison.Ordinal);
+        Assert.Contains("5% used", automatic.Spoken, StringComparison.Ordinal);
+        Assert.Equal(41, Assert.IsType<BarAccessory.Quota>(Read(settings with { BarQuotaPeriod = BarQuotaPeriod.SevenDay })).Percent);
+        var disabled = Assert.IsType<BarAccessory.Quota>(Read(settings with { Quota = settings.Quota with { Codex = false } }));
+        Assert.Null(disabled.Percent);
+        Assert.Equal("Codex —", disabled.Spoken);
+        var missing = Assert.IsType<BarAccessory.Quota>(BarAccessory.Read(settings, QuotaState.Empty, () => "Subscription $25", Now, En, null));
+        Assert.Equal(disabled, missing);
     }
 
     [Fact]

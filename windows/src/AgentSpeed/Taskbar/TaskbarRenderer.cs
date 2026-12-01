@@ -7,6 +7,7 @@ using AgentSpeed.Core;
 using AgentSpeed.Presentation.Heat;
 using AgentSpeed.Presentation.Cost;
 using AgentSpeed.Presentation.Orb;
+using AgentSpeed.Presentation.Quota;
 using AgentSpeed.Presentation.Settings;
 
 namespace AgentSpeed.Taskbar;
@@ -19,6 +20,8 @@ internal sealed class TaskbarRenderer
 {
     private const double TokenRingSize = 28;
     private const double TokenRingGap = 6;
+    private const double BalanceGap = 8;
+    private const double BalanceHeight = 24;
     private const double ValueSize = 15;
     private const double UnitSize = 11;
     private const double GlyphStroke = 1.75;
@@ -84,13 +87,13 @@ internal sealed class TaskbarRenderer
                     + (ShowsSecondary(state) ? TaskbarSecondaryText.Height : 0)
                     + (ShowsTraffic(state) ? TaskbarTrafficText.Height : 0)
                     + (ShowsIntelligence(state) ? TaskbarIntelligenceText.Height : 0)
-                    + (state.BalanceText is null ? 0 : 24);
+                    + AccessoryHeight(state.Accessory);
                 return (int)Math.Ceiling(tokenHeight * scale);
             }
             var lines = state.Mode == BarDisplayMode.GlyphAndValue ? 2 : 1;
             var height = Padding + lines * 20 + (state.ShowUnit && state.Mode != BarDisplayMode.GlyphOnly ? 14 : 0)
                 + (ShowsSecondary(state) ? TaskbarSecondaryText.Height : 0) + (ShowsTraffic(state) ? TaskbarTrafficText.Height : 0)
-                + (ShowsIntelligence(state) ? TaskbarIntelligenceText.Height : 0) + (state.BalanceText is null ? 0 : 24) + Padding;
+                + (ShowsIntelligence(state) ? TaskbarIntelligenceText.Height : 0) + AccessoryHeight(state.Accessory) + Padding;
             return (int)Math.Ceiling(height * scale);
         }
 
@@ -149,8 +152,12 @@ internal sealed class TaskbarRenderer
             }
         }
 
-        if (state.BalanceText is { } balance) width += 8 + BalanceText(balance, Palette(state).Primary, _cacheScale).WidthIncludingTrailingWhitespace;
-        return width;
+        return width + (state.Accessory switch
+        {
+            BarAccessory.Quota => TokenRingGap + TokenRingSize,
+            BarAccessory.Balance balance => BalanceGap + BalanceText(balance.Text, Palette(state).Primary, _cacheScale).WidthIncludingTrailingWhitespace,
+            _ => 0,
+        });
     }
 
     /// <summary>Renders into <paramref name="destination"/> (top-down, premultiplied BGRA, stride = width * 4).</summary>
@@ -225,32 +232,35 @@ internal sealed class TaskbarRenderer
                 x += GlyphSize + (state.Mode == BarDisplayMode.GlyphAndValue ? GlyphGap : 0);
             }
 
-            if (state.Mode == BarDisplayMode.GlyphOnly)
+            if (state.Mode != BarDisplayMode.GlyphOnly)
             {
-                return;
+                var valueText = ValueText(state);
+                var idle = state.Tier == SpeedTier.Idle || state.Value <= 0 || state.ValueMuted;
+                var role = idle ? 1 : 0;
+                var baseline = Snap(centerY + CapHeight / 2, scale);
+                var valueWidth = TabularWidth(valueText, role);
+                DrawTabular(dc, valueText, x + valueWidth, baseline, role, scale);
+                x += valueWidth;
+
+                if (state.ShowUnit && _unit is not null)
+                {
+                    x += UnitGap;
+                    dc.DrawText(_unit, new Point(Snap(x, scale), baseline - _unit.Baseline));
+                    x += _unit.WidthIncludingTrailingWhitespace;
+                }
             }
-
-            var valueText = ValueText(state);
-            var idle = state.Tier == SpeedTier.Idle || state.Value <= 0 || state.ValueMuted;
-            var role = idle ? 1 : 0;
-            var baseline = Snap(centerY + CapHeight / 2, scale);
-            var valueWidth = TabularWidth(valueText, role);
-            DrawTabular(dc, valueText, x + valueWidth, baseline, role, scale);
-            x += valueWidth;
-
-            if (state.ShowUnit && _unit is not null)
-            {
-                x += UnitGap;
-                dc.DrawText(_unit, new Point(Snap(x, scale), baseline - _unit.Baseline));
-                x += _unit.WidthIncludingTrailingWhitespace;
-            }
-
         }
 
-        if (state.BalanceText is { } balance) {
-            var text = BalanceText(balance, colors.Primary, scale);
-            dc.DrawText(text, new Point(x + 8, centerY - text.Height / 2));
-            x += 8 + text.WidthIncludingTrailingWhitespace;
+        if (state.Accessory is BarAccessory.Quota quota)
+        {
+            DrawQuotaRing(dc, state, colors.Primary, quota, x + TokenRingGap, centerY, scale);
+            x += TokenRingGap + TokenRingSize;
+        }
+        else if (state.Accessory is BarAccessory.Balance balance)
+        {
+            var text = BalanceText(balance.Text, colors.Primary, scale);
+            dc.DrawText(text, new Point(x + BalanceGap, centerY - text.Height / 2));
+            x += BalanceGap + text.WidthIncludingTrailingWhitespace;
         }
 
         if (ShowsSecondary(state))
@@ -293,30 +303,33 @@ internal sealed class TaskbarRenderer
                 y += 20;
             }
 
-            if (state.Mode == BarDisplayMode.GlyphOnly)
+            if (state.Mode != BarDisplayMode.GlyphOnly)
             {
-                return;
+                var text = ValueText(state);
+                var role = state.Tier == SpeedTier.Idle || state.Value <= 0 || state.ValueMuted ? 1 : 0;
+                var total = TabularWidth(text, role);
+                var sample = Glyph('8', role);
+                DrawTabular(dc, text, (width + total) / 2, y + sample.Baseline, role, 1);
+                y += sample.Height;
+                if (state.ShowUnit && _unit is not null)
+                {
+                    dc.DrawText(_unit, new Point((width - _unit.WidthIncludingTrailingWhitespace) / 2, y - 2));
+                    y += 14;
+                }
             }
-
-            var text = ValueText(state);
-            var role = state.Tier == SpeedTier.Idle || state.Value <= 0 || state.ValueMuted ? 1 : 0;
-            var total = TabularWidth(text, role);
-            var sample = Glyph('8', role);
-            DrawTabular(dc, text, (width + total) / 2, y + sample.Baseline, role, 1);
-            y += sample.Height;
-            if (state.ShowUnit && _unit is not null)
-            {
-                dc.DrawText(_unit, new Point((width - _unit.WidthIncludingTrailingWhitespace) / 2, y - 2));
-                y += 14;
-            }
-
         }
 
-        if (state.BalanceText is { } balance) {
-            var text = BalanceText(balance, colors.Primary, 1);
-            if (text.WidthIncludingTrailingWhitespace > width - 8) text.SetFontSize(Math.Max(7, 12 * (width - 8) / text.WidthIncludingTrailingWhitespace));
+        if (state.Accessory is BarAccessory.Quota quota)
+        {
+            DrawQuotaRing(dc, state, colors.Primary, quota, (width - TokenRingSize) / 2, y + TokenRingGap + TokenRingSize / 2, 1);
+            y += TokenRingGap + TokenRingSize;
+        }
+        else if (state.Accessory is BarAccessory.Balance balance)
+        {
+            var text = BalanceText(balance.Text, colors.Primary, 1);
+            if (text.WidthIncludingTrailingWhitespace > width - BalanceGap) text.SetFontSize(Math.Max(7, 12 * (width - BalanceGap) / text.WidthIncludingTrailingWhitespace));
             dc.DrawText(text, new Point((width - text.WidthIncludingTrailingWhitespace) / 2, y + 4));
-            y += 24;
+            y += BalanceHeight;
         }
 
         if (ShowsSecondary(state))
@@ -345,20 +358,36 @@ internal sealed class TaskbarRenderer
         }
     }
 
+    private static double AccessoryHeight(BarAccessory? accessory) => accessory switch
+    {
+        BarAccessory.Quota => TokenRingGap + TokenRingSize,
+        BarAccessory.Balance => BalanceHeight,
+        _ => 0,
+    };
+
     private FormattedText BalanceText(string value, Color color, double scale) => new(value, CultureInfo.CurrentCulture,
         FlowDirection.LeftToRight, _valueFace, 12, new SolidColorBrush(color), null, TextFormattingMode.Ideal, scale);
 
     private void DrawTokenRing(DrawingContext dc, TaskbarState state, (Color Primary, Color Secondary) colors,
-        double value, double x, double centerY, double scale)
+        double value, double x, double centerY, double scale) =>
+        DrawRing(dc, state, colors.Primary, HeatMath.Heat(value, state.Redline),
+            state.TokensMeasured ? SpeedFormat.Speed(value) : "—", state.Mode, x, centerY, scale);
+
+    private void DrawQuotaRing(DrawingContext dc, TaskbarState state, Color primary, BarAccessory.Quota quota,
+        double x, double centerY, double scale) =>
+        DrawRing(dc, state, primary, (quota.Percent ?? 0) / 100.0,
+            quota.Percent?.ToString(CultureInfo.InvariantCulture) ?? "—", BarDisplayMode.GlyphAndValue, x, centerY, scale);
+
+    private void DrawRing(DrawingContext dc, TaskbarState state, Color primary, double fraction, string label,
+        BarDisplayMode mode, double x, double centerY, double scale)
     {
         var rect = new Rect(x, centerY - TokenRingSize / 2, TokenRingSize, TokenRingSize);
-        if (state.Mode != BarDisplayMode.ValueOnly)
-            GaugeGlyphPainter.Draw(dc, rect, HeatMath.Heat(value, state.Redline), colors.Primary,
+        if (mode != BarDisplayMode.ValueOnly)
+            GaugeGlyphPainter.Draw(dc, rect, fraction, primary,
                 !state.ColoredGlyph || state.HighContrast, 1, 0, GlyphStroke);
-        if (state.Mode == BarDisplayMode.GlyphOnly) return;
-        var label = state.TokensMeasured ? SpeedFormat.Speed(value) : "—";
+        if (mode == BarDisplayMode.GlyphOnly) return;
         var text = new FormattedText(label, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, _valueFace,
-            12, new SolidColorBrush(colors.Primary), null, TextFormattingMode.Ideal, scale);
+            12, new SolidColorBrush(primary), null, TextFormattingMode.Ideal, scale);
         if (text.WidthIncludingTrailingWhitespace > TokenRingSize - 7)
         {
             text.SetFontSize(12 * (TokenRingSize - 7) / text.WidthIncludingTrailingWhitespace);

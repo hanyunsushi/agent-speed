@@ -12,3 +12,7 @@ Install, update, and rollback instructions remain in [Windows fork operations](.
 Local link targets and index coverage passed for all 11 wiki pages.
 
 See [index](_index.md) and [schema](_schema.md).
+
+Windows parity: `TaskbarRenderer` uses the same compact quota ring for horizontal and vertical
+taskbars. `BarAccessory` distinguishes balance text from available or unavailable quota, and the
+quota value changes without resizing the widget. `TaskbarBlocksTests` verifies both orientations.

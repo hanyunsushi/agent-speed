@@ -873,7 +873,7 @@ internal sealed partial class AppController : IAppCommands, IOrbHost, IDisposabl
             s.TaskbarOffset,
             money is null ? _speed.Snapshot.IntervalRates.Average.Output : null,
             _speed.Snapshot.IntervalRates.SampleCount > 0,
-            accessory?.Text);
+            accessory);
         _taskbar.Update(_lastTaskbarState);
     }
 

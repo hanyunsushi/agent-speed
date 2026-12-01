@@ -22,10 +22,10 @@ data source's quota, or Off. The subscription option still follows its visibilit
 under Cost. Selecting a data source does not change that switch, provider selection, or polling.
 
 A source readout reuses the same local quota and percentage as the dashboard's Sources section.
-For example, `Codex 5h · 5%` means **5% used** in the 5-hour window. Automatic uses the first
+The ring's number is the **percentage used**. Hovering shows the source and window. Automatic uses the first
 window in Sources; 5 hours or Weekly pins that window without falling back to another one.
-A disabled quota or unavailable window displays the source name with a dash, not a balance
-or a made-up percentage. This does not enable a quota reader or change its refresh policy.
+A disabled quota or unavailable window displays a dash inside an empty ring. This does not enable
+a quota reader or change its refresh policy.
 
 ## Merged balances
 
